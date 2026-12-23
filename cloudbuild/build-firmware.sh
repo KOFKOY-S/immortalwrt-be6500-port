@@ -152,7 +152,11 @@ if [ -n "$EXP_KO" ] && [ -s "$EXP_KO" ]; then
   if [ "$VM" = "6.6.116+ SMP preempt mod_unload aarch64" ] && modinfo -F parm "$EXP_KO" | grep -q '^ecm_tun_sfe_offload'; then
     echo "==> Building experimental TUN/SFE ecm image"
     rm -rf "$WORK/rootfs-exp"
-    cp -a "$WORK/rootfs-stable" "$WORK/rootfs-exp"
+    # rootfs-stable contains /dev/console; preserve device nodes via sudo copy.
+    $SUDO cp -a "$WORK/rootfs-stable" "$WORK/rootfs-exp"
+    if [ -n "$SUDO" ]; then
+      $SUDO chown -R "$(id -u):$(id -g)" "$WORK/rootfs-exp"
+    fi
     MODDIR="$WORK/rootfs-exp/lib/modules/6.6.116+"
     mkdir -p "$MODDIR"
     if [ -f "$MODDIR/ecm.ko" ]; then
