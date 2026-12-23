@@ -39,14 +39,23 @@ grep -q '^BOARD=jdcloud_be6500$' "$SYSDIR/CONTROL"
 
 echo "==> Inspecting base squashfs"
 unsquashfs -s "$SYSDIR/root" | sed -n '1,20p' > "$WORK/base-squashfs-info.txt"
-COMP="$(unsquashfs -s "$SYSDIR/root" | awk '/^Compression /{print $2; exit}')"
-BLOCK="$(unsquashfs -s "$SYSDIR/root" | awk '/^Block size /{print $2; exit}')"
+COMP="$(unsquashfs -s "$SYSDIR/root" | sed -n 's/^Compression //p' | awk '{print $1; exit}')"
+BLOCK="$(unsquashfs -s "$SYSDIR/root" | sed -n 's/^Block size \([0-9][0-9]*\).*/\1/p' | head -n1)"
 COMP="${COMP:-xz}"
 BLOCK="${BLOCK:-131072}"
 echo "base squashfs compression=$COMP block=$BLOCK"
 
+SUDO=""
+if [ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1; then
+  SUDO="sudo"
+fi
+
 echo "==> Unsquashing base rootfs"
-unsquashfs -no-xattrs -d "$WORK/rootfs-stable" "$SYSDIR/root" >/dev/null
+# The rootfs contains /dev/console (char device); unprivileged unsquashfs exits 2.
+$SUDO unsquashfs -no-xattrs -d "$WORK/rootfs-stable" "$SYSDIR/root" >/dev/null
+if [ -n "$SUDO" ]; then
+  $SUDO chown -R "$(id -u):$(id -g)" "$WORK/rootfs-stable"
+fi
 
 echo "==> Merging curated cloudbuild overlay"
 cp -a "$REPO_ROOT/cloudbuild/rootfs-overlay/." "$WORK/rootfs-stable/"
@@ -111,7 +120,10 @@ make_squashfs() {
   local src="$1" dst="$2"
   echo "==> mksquashfs $(basename "$src") -> $(basename "$dst")"
   rm -f "$dst"
-  mksquashfs "$src" "$dst" -noappend -comp "$COMP" -b "$BLOCK" -all-root -no-xattrs -no-progress >/dev/null
+  $SUDO mksquashfs "$src" "$dst" -noappend -comp "$COMP" -b "$BLOCK" -all-root -no-xattrs -no-progress >/dev/null
+  if [ -n "$SUDO" ]; then
+    $SUDO chown "$(id -u):$(id -g)" "$dst"
+  fi
 }
 
 pack_image() {

@@ -60,6 +60,11 @@ cp -f "$WORK/sfe-src"/exports/*.h "$WORK/include/qca-nss-ppe/" 2>/dev/null || tr
 
 # Prepare the kernel build tree with the exact config dump from the running router.
 cp "$REPO_ROOT/cloudbuild/ecm/kernel.config" "$WORK/linux/.config"
+# CodeLinaro's GitHub source mirror omits drivers/bus/mhi/clients (submodule),
+# but the top-level MHI Kconfig sources it. Provide an empty placeholder so
+# olddefconfig can proceed; MHI client drivers are irrelevant to ECM.
+mkdir -p "$WORK/linux/drivers/bus/mhi/clients"
+[ -f "$WORK/linux/drivers/bus/mhi/clients/Kconfig" ] || : > "$WORK/linux/drivers/bus/mhi/clients/Kconfig"
 (
   cd "$WORK/linux"
   export ARCH=arm64
