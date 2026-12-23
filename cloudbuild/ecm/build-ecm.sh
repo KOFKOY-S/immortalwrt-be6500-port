@@ -238,6 +238,18 @@ struct nf_ct_dscpremark_ext *nf_ct_dscpremark_ext_add(struct nf_conn *ct,
 #ifdef CONFIG_NF_CONNTRACK_DSCPREMARK_EXT
 extern int nf_conntrack_dscpremark_ext_set_dscp_rule_valid(struct nf_conn *ct);
 extern int nf_conntrack_dscpremark_ext_get_dscp_rule_validity(struct nf_conn *ct);
+#else
+/* Router kernel has CONFIG_NF_CONNTRACK_DSCPREMARK_EXT disabled; provide
+ * no-op stubs so ECM's (unreachable, dscpcte==NULL) call compiles and does
+ * not create an unresolved symbol dependency. */
+static inline int nf_conntrack_dscpremark_ext_set_dscp_rule_valid(struct nf_conn *ct)
+{
+	return 0;
+}
+static inline int nf_conntrack_dscpremark_ext_get_dscp_rule_validity(struct nf_conn *ct)
+{
+	return NF_CT_DSCPREMARK_EXT_RULE_NOT_VALID;
+}
 #endif /* CONFIG_NF_CONNTRACK_DSCPREMARK_EXT */
 
 #endif /* _NF_CONNTRACK_DSCPREMARK_H */
