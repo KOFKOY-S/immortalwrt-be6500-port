@@ -99,6 +99,41 @@ for _ in range(8):
 print('[kconfig] placeholders created:', created)
 PY
 
+# CodeLinaro's GitHub source mirror is also missing this QSDK-added header even
+# though include/net/netfilter/nf_conntrack.h includes it unconditionally.
+# The definition matches the QSDK 6.6 OpenWrt feed file (struct nf_ct_esp is
+# 8 bytes and is absorbed by the much larger nf_conntrack_proto union).
+mkdir -p "$WORK/linux/include/net/netfilter"
+if [ ! -f "$WORK/linux/include/net/netfilter/nf_conntrack_proto_esp.h" ]; then
+cat > "$WORK/linux/include/net/netfilter/nf_conntrack_proto_esp.h" <<'HDR'
+/* SPDX-License-Identifier: GPL-2.0 */
+#ifndef _CONNTRACK_PROTO_ESP_H
+#define _CONNTRACK_PROTO_ESP_H
+#include <asm/byteorder.h>
+#include <net/netfilter/nf_conntrack_tuple.h>
+
+/* ESP PROTOCOL HEADER */
+
+struct esphdr {
+	__u32 spi;
+};
+
+struct nf_ct_esp {
+	__u32 l_spi, r_spi;
+};
+
+void nf_ct_esp_pernet_flush(struct net *net);
+
+void destroy_esp_conntrack_entry(struct nf_conn *ct);
+
+bool esp_pkt_to_tuple(const struct sk_buff *skb, unsigned int dataoff,
+		      struct net *net, struct nf_conntrack_tuple *tuple);
+
+bool nf_ct_esp_manip_packet(struct sk_buff *skb, const struct nf_conntrack_tuple *tuple, int maniptype);
+#endif /* _CONNTRACK_PROTO_ESP_H */
+HDR
+fi
+
 # Prepare the kernel build tree with the exact config dump from the running router.
 cp "$REPO_ROOT/cloudbuild/ecm/kernel.config" "$WORK/linux/.config"
 (
