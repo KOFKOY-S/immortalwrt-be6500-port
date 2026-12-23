@@ -194,4 +194,4 @@ Experimental image replaces ecm.ko with an unverified patch; keep stock image av
 EOF
 )
 ls -lh "$OUT_DIR"
-sha256sum -c "$OUT_DIR/SHA256SUMS"
+(cd "$OUT_DIR" && sha256sum -c SHA256SUMS)

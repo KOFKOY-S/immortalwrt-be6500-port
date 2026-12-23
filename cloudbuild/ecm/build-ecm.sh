@@ -58,13 +58,49 @@ cp -f "$WORK/sfe-src"/exports/*.h "$WORK/include/qca-nss-sfe/" 2>/dev/null || tr
 # Some ECM headers use bare includes for sfe_api.h / ppe_*.h.
 cp -f "$WORK/sfe-src"/exports/*.h "$WORK/include/qca-nss-ppe/" 2>/dev/null || true
 
+# CodeLinaro's GitHub source mirror omits a few vendor subdirectories (e.g.
+# drivers/bus/mhi/clients, drivers/power/qcom) whose Kconfig files are still
+# sourced by their parent Kconfig. Create empty placeholders for every missing
+# statically-named Kconfig source so olddefconfig can proceed.
+python3 - "$WORK/linux" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+pat = re.compile(r'^\s*(source|rsource|osource)\s+"([^"]+)"', re.M)
+skip_dirs = {'.git', 'Documentation', 'tools', 'samples'}
+created = 0
+for _ in range(8):
+    changed = False
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in skip_dirs]
+        for fn in files:
+            if fn != 'Kconfig' and not fn.startswith('Kconfig.'):
+                continue
+            path = os.path.join(dirpath, fn)
+            try:
+                text = open(path, 'r', errors='ignore').read()
+            except OSError:
+                continue
+            for m in pat.finditer(text):
+                kind, ref = m.group(1), m.group(2).strip()
+                if '$' in ref or ref.startswith('/'):
+                    continue
+                if kind == 'rsource':
+                    target = os.path.normpath(os.path.join(dirpath, ref))
+                else:
+                    target = os.path.normpath(os.path.join(root, ref))
+                if not os.path.exists(target):
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    open(target, 'w').close()
+                    print('[kconfig] placeholder for missing source:', os.path.relpath(target, root))
+                    created += 1
+                    changed = True
+    if not changed:
+        break
+print('[kconfig] placeholders created:', created)
+PY
+
 # Prepare the kernel build tree with the exact config dump from the running router.
 cp "$REPO_ROOT/cloudbuild/ecm/kernel.config" "$WORK/linux/.config"
-# CodeLinaro's GitHub source mirror omits drivers/bus/mhi/clients (submodule),
-# but the top-level MHI Kconfig sources it. Provide an empty placeholder so
-# olddefconfig can proceed; MHI client drivers are irrelevant to ECM.
-mkdir -p "$WORK/linux/drivers/bus/mhi/clients"
-[ -f "$WORK/linux/drivers/bus/mhi/clients/Kconfig" ] || : > "$WORK/linux/drivers/bus/mhi/clients/Kconfig"
 (
   cd "$WORK/linux"
   export ARCH=arm64
