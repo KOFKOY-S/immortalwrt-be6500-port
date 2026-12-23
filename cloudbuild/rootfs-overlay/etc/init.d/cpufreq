@@ -1,0 +1,65 @@
+#!/bin/sh /etc/rc.common
+# CPU performance tuning (QWRT luci-app-cpufreq compatible)
+START=50
+USE_PROCD=1
+
+NAME=cpufreq
+CPUFREQ_PATH="/sys/devices/system/cpu/cpufreq"
+POLICY_PATH="$CPUFREQ_PATH/policy0"
+
+apply_cpufreq() {
+	local governor minfreq maxfreq upthreshold factor cur_min cur_max
+
+	[ -d "$POLICY_PATH" ] || return 0
+
+	config_load "$NAME"
+	config_get governor cpufreq governor 'ondemand'
+	config_get minfreq cpufreq minifreq "$(cat "$POLICY_PATH/cpuinfo_min_freq" 2>/dev/null)"
+	config_get maxfreq cpufreq maxfreq "$(cat "$POLICY_PATH/cpuinfo_max_freq" 2>/dev/null)"
+	config_get upthreshold cpufreq upthreshold 50
+	config_get factor cpufreq factor 10
+
+	[ -n "$governor" ] || governor=ondemand
+	[ -n "$minfreq" ] || minfreq="$(cat "$POLICY_PATH/cpuinfo_min_freq" 2>/dev/null)"
+	[ -n "$maxfreq" ] || maxfreq="$(cat "$POLICY_PATH/cpuinfo_max_freq" 2>/dev/null)"
+	[ -n "$minfreq" ] || minfreq="$maxfreq"
+	[ -n "$maxfreq" ] || maxfreq="$minfreq"
+
+	# Guard against an invalid max < min configuration.
+	if [ -n "$minfreq" ] && [ -n "$maxfreq" ] && [ "$maxfreq" -lt "$minfreq" ]; then
+		logger -t cpufreq "invalid maxfreq $maxfreq < minfreq $minfreq, clamping maxfreq to minfreq"
+		maxfreq="$minfreq"
+	fi
+
+	echo "$governor" > "$POLICY_PATH/scaling_governor"
+
+	cur_min="$(cat "$POLICY_PATH/scaling_min_freq" 2>/dev/null)"
+	cur_max="$(cat "$POLICY_PATH/scaling_max_freq" 2>/dev/null)"
+	if [ -n "$minfreq" ] && [ -n "$maxfreq" ]; then
+		if [ -n "$cur_max" ] && [ "$minfreq" -gt "$cur_max" ]; then
+			# Need to raise max before raising min.
+			echo "$maxfreq" > "$POLICY_PATH/scaling_max_freq"
+			echo "$minfreq" > "$POLICY_PATH/scaling_min_freq"
+		else
+			echo "$minfreq" > "$POLICY_PATH/scaling_min_freq"
+			echo "$maxfreq" > "$POLICY_PATH/scaling_max_freq"
+		fi
+	fi
+
+	if [ "$governor" = "ondemand" ] && [ -d "$CPUFREQ_PATH/ondemand" ]; then
+		[ -n "$upthreshold" ] && echo "$upthreshold" > "$CPUFREQ_PATH/ondemand/up_threshold"
+		[ -n "$factor" ] && echo "$factor" > "$CPUFREQ_PATH/ondemand/sampling_down_factor"
+	fi
+}
+
+start_service() {
+	apply_cpufreq
+}
+
+reload_service() {
+	apply_cpufreq
+}
+
+service_triggers() {
+	procd_add_reload_trigger "$NAME"
+}

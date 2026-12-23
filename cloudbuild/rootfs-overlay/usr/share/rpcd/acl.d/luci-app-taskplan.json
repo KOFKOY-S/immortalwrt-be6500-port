@@ -1,0 +1,21 @@
+{
+	"luci-app-taskplan": {
+		"description": "Grant access to Task Plan",
+		"read": {
+			"uci": [ "taskplan" ],
+			"file": {
+				"/etc/taskplan/taskplan.log": [ "read" ],
+				"/etc/init.d/taskplan": [ "exec" ]
+			},
+			"ubus": { "file": [ "exec" ] }
+		},
+		"write": {
+			"uci": [ "taskplan" ],
+			"file": {
+				"/etc/taskplan/taskplan.log": [ "write" ],
+				"/etc/init.d/taskplan": [ "exec" ]
+			},
+			"ubus": { "file": [ "exec" ] }
+		}
+	}
+}

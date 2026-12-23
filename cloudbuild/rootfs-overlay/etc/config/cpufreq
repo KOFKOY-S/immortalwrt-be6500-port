@@ -1,0 +1,8 @@
+
+config settings 'cpufreq'
+	option governor 'ondemand'
+	option minifreq '1100000'
+	option maxfreq '1500000'
+	option upthreshold '50'
+	option factor '10'
+

@@ -1,0 +1,49 @@
+--- a/ecm_interface.c
++++ b/ecm_interface.c
+@@ -657,6 +657,20 @@
+ static struct ecm_interface_ovpn ovpn;
+ 
+ /*
++ * SFE TUN fast-path helper for generic userspace TUN/TAP accelerators
++ * (for example Qiyou / UU-style game booster plugins).  Such clients create
++ * a Linux TUN device (IFF_EXT_TUN_TAP) but do not register an OVPN offload
++ * callback.  When this opt-in parameter is enabled, SFE can shortcut flows
++ * between the TUN device and LAN/WAN using the TUN netdevice ifindex as the
++ * bottom interface.  It must only be enabled with the SFE front end; PPE
++ * hardware acceleration has no userspace TUN endpoint support.
++ */
++static int ecm_tun_sfe_offload = 1;
++module_param(ecm_tun_sfe_offload, int, 0644);
++MODULE_PARM_DESC(ecm_tun_sfe_offload,
++	"Allow SFE shortcut for userspace TUN/TAP devices without an OVPN offload client");
++
++/*
+  * ecm_interface_ovpn_register
+  */
+ int ecm_interface_ovpn_register(struct ecm_interface_ovpn *ovpn_cb)
+@@ -702,6 +716,25 @@
+ 		ret = ovpn.ovpn_get_ifnum(dev, skb, tun_dev);
+ 	}
+ 	spin_unlock_bh(&ecm_interface_lock);
++
++	/*
++	 * Generic TUN/TAP fallback (Qiyou/UU-style accelerators).
++	 *
++	 * A TUN device has no NSS tunnel VP; SFE nevertheless shortcuts packets
++	 * via dev_queue_xmit()/netif_receive_skb() using the TUN netdevice
++	 * ifindex.  Returning that positive ifindex here lets ECM classify the
++	 * device as an OVPN-style tunnel interface and SFE uses
++	 * interface_identifier (the real TUN ifindex) for rule creation.
++	 * The init script only passes ecm_tun_sfe_offload=1 in SFE mode.
++	 */
++	if (ret <= 0 && ecm_tun_sfe_offload && dev && tun_dev &&
++	    dev->type == ARPHRD_NONE &&
++	    (dev->priv_flags_ext & IFF_EXT_TUN_TAP) &&
++	    (dev->flags & IFF_UP) && dev->ifindex > 0) {
++		*tun_dev = dev;
++		ret = dev->ifindex;
++		DEBUG_INFO("%px: SFE TUN fallback ifnum %d for %s\n", dev, ret, dev->name);
++	}
+ 
+ 	return ret;
+ }

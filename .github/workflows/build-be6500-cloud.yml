@@ -1,0 +1,103 @@
+name: Build BE6500 Cloud Custom Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cloudbuild/**'
+      - '.github/workflows/build-be6500-cloud.yml'
+      - 'package/kernel/qca-nss-ecm/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: be6500-cloud-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-ecm-tun:
+    name: Build experimental ECM TUN/SFE module
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install kernel/module build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            bison flex libssl-dev libelf-dev bc kmod patch \
+            xz-utils cpio ca-certificates curl
+
+      - name: Build patched ecm.ko
+        run: |
+          aarch64-linux-gnu-gcc --version | head -n1
+          bash cloudbuild/ecm/build-ecm.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/ecm-build"
+
+      - name: Upload experimental ecm.ko artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecm-tun-experimental
+          path: |
+            ${{ runner.temp }}/ecm-build/out/ecm.ko
+            ${{ runner.temp }}/ecm-build/out/ecm.modinfo
+          if-no-files-found: error
+          retention-days: 14
+
+  build-firmware:
+    name: Build BE6500 custom firmware image
+    needs: build-ecm-tun
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install image repack tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            squashfs-tools kmod curl ca-certificates tar coreutils
+
+      - name: Download experimental ecm.ko (if built)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ecm-tun-experimental
+          path: exp-ecm
+
+      - name: Repack firmware (stable + experimental if available)
+        env:
+          EXP_KO: ${{ github.workspace }}/exp-ecm/ecm.ko
+        run: |
+          echo "experimental module:"
+          ls -l "$EXP_KO" || true
+          bash cloudbuild/build-firmware.sh
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: be6500-cloud-custom-firmware
+          path: |
+            out/*.bin
+            out/SHA256SUMS
+            out/BUILD-SUMMARY.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="be6500-cloud-custom-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" out/*.bin out/SHA256SUMS out/BUILD-SUMMARY.txt \
+            --title "BE6500 cloud custom firmware (${tag})" \
+            --notes-file cloudbuild/RELEASE_NOTES.md
+          echo "Release: $tag"

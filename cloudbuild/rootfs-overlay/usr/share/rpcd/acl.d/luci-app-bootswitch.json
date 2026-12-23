@@ -1,0 +1,15 @@
+{
+	"luci-app-bootswitch": {
+		"description": "System switch between QWRT and ImmortalWrt",
+		"read": {
+			"ubus": {
+				"bootswitch": [ "status" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"bootswitch": [ "qwrt", "immortal" ]
+			}
+		}
+	}
+}

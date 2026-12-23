@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qca-nss-ecm
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 
 # Keep ECM on the same QSDK 14.0 r9 release line as qca-nss-ppe.  This tree
 # contains the IPQ5332 PPE front end and the Linux 6.6 compatibility work.
@@ -63,7 +63,8 @@ ECM_MAKE_OPTS:= \
 	ECM_INTERFACE_PPPOE_ENABLE=y \
 	ECM_INTERFACE_PPP_ENABLE=y \
 	ECM_INTERFACE_DSA_ENABLE=n \
-	ECM_INTERFACE_SKIP_ACCEL_ENABLE=y
+	ECM_INTERFACE_SKIP_ACCEL_ENABLE=y \
+	ECM_INTERFACE_OVPN_ENABLE=y
 
 EXTRA_CFLAGS+=-I$(STAGING_DIR)/usr/include/qca-nss-ppe -I$(STAGING_DIR)/usr/include/qca-nss-sfe
 

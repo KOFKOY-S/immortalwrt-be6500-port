@@ -1,0 +1,17 @@
+#!/bin/sh
+# BE6500 cloud build helper: keep SFE TUN fast-xmit enabled for TUN-based
+# accelerator plugins such as Qiyou (tun3x). This is a software SFE fast path
+# hook; PPE hardware TUN offload needs the experimental ecm.ko build.
+set -eu
+log() { logger -t qiyou-tun-sfe "$*" 2>/dev/null || true; }
+for p in /proc/sys/net/ecm/sfe_tun_fast_xmit_enable /proc/sys/net/ecm/sfe_fast_xmit_enable; do
+	[ -w "$p" ] && echo 1 > "$p" 2>/dev/null || true
+done
+if [ -d /sys/module/qca_nss_sfe ]; then
+	log "SFE TUN fast-xmit flags ensured: $(cat /proc/sys/net/ecm/sfe_tun_fast_xmit_enable 2>/dev/null || echo n/a)/$(cat /proc/sys/net/ecm/sfe_fast_xmit_enable 2>/dev/null || echo n/a)"
+else
+	log "qca_nss_sfe not loaded; skip SFE TUN fast-xmit setup"
+fi
+if [ -f /etc/be6500-ecm-tun-experiment ]; then
+	log "experimental ECM TUN module marker present"
+fi

@@ -1,0 +1,10 @@
+{
+	"admin/system/bootswitch": {
+		"title": "系统切换",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "bootswitch/overview"
+		}
+	}
+}

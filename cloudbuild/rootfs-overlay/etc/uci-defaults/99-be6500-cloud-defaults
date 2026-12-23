@@ -1,0 +1,37 @@
+#!/bin/sh
+# BE6500 cloud build first-boot defaults. Only used on a fresh install / after
+# factory reset; sysupgrade keeping settings retains the existing /etc/config.
+set -eu
+
+uci -q set luci.themes.Vantage='/luci-static/vantage' || true
+if [ -z "$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)" ] || \
+   [ "$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)" = "/luci-static/bootstrap" ] || \
+   [ "$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)" = "/luci-static/design" ]; then
+	uci -q set luci.main.mediaurlbase='/luci-static/vantage' || true
+fi
+uci -q commit luci || true
+
+if [ -z "$(uci -q get ecm.global.acceleration_engine 2>/dev/null || true)" ]; then
+	uci -q set ecm.global.acceleration_engine='sfe' || true
+	uci -q set ecm.global.accel_delay_pkts='0' || true
+	uci -q set ecm.global.max_con='65535' || true
+	uci -q set ecm.global.bridge_acc='1' || true
+	uci -q commit ecm || true
+fi
+
+uci -q set firewall.@defaults[0].flow_offloading='0' || true
+uci -q set firewall.@defaults[0].flow_offloading_hw='0' || true
+uci -q commit firewall || true
+
+ln -sf /usr/libexec/tar-gnu /bin/tar 2>/dev/null || true
+ln -sf /usr/libexec/stty-coreutils /bin/stty 2>/dev/null || true
+
+mkdir -p /etc/taskplan
+[ -s /etc/taskplan/taskplan.log ] || : > /etc/taskplan/taskplan.log
+chmod +x /etc/init.d/taskplan 2>/dev/null || true
+for svc in cpufreq qca-nss-ecm bootswitch qiyougamebooster qiyou-tun-sfe istore tasks taskplan linkease-app-entry cron; do
+	[ -x "/etc/init.d/$svc" ] && "/etc/init.d/$svc" enable 2>/dev/null || true
+done
+
+rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
+exit 0

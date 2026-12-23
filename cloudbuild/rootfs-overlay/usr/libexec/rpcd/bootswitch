@@ -1,0 +1,95 @@
+#!/bin/sh
+# rpcd 后端：系统切换（LuCI: admin/system/bootswitch）
+# 所有校验与切换逻辑统一在 /usr/bin/boot-switch.sh
+. /usr/share/libubox/jshn.sh
+
+BS=/usr/bin/boot-switch.sh
+
+slot_label() {
+	case "$1" in
+		qwrt) echo "QWRT" ;;
+		immortal) echo "ImmortalWrt" ;;
+		*) echo "未知" ;;
+	esac
+}
+slot_letter() {
+	case "$1" in
+		qwrt) echo "A" ;;
+		immortal) echo "B" ;;
+		*) echo "?" ;;
+	esac
+}
+other_slot() {
+	case "$1" in
+		qwrt) echo "immortal" ;;
+		immortal) echo "qwrt" ;;
+		*) echo "" ;;
+	esac
+}
+
+status_json() {
+	local cur target out rc ok kbytes try prev tries
+	cur=$($BS current 2>/dev/null)
+	target=$(other_slot "$cur")
+	ok=false
+	kbytes=0
+	if [ -n "$target" ]; then
+		out=$($BS "$target" check 2>&1)
+		rc=$?
+		if [ "$rc" -eq 0 ] && echo "$out" | grep -q "^OK "; then
+			ok=true
+		fi
+		kbytes=$(echo "$out" | sed -n 's/.*kernel=\([0-9][0-9]*\).*/\1/p' | head -n 1)
+		[ -n "$kbytes" ] || kbytes=0
+	fi
+	try=$(fw_printenv -n bootswitch_try 2>/dev/null)
+	prev=$(fw_printenv -n bootswitch_prev 2>/dev/null)
+	tries=$(fw_printenv -n bootswitch_tries 2>/dev/null)
+
+	json_init
+	json_add_string current "$(slot_label "$cur")"
+	json_add_string slot "$(slot_letter "$cur")"
+	json_add_string target "$(slot_label "$target")"
+	json_add_string target_slot "$(slot_letter "$target")"
+	json_add_int target_kernel_bytes "$kbytes"
+	json_add_string target_ok "$ok"
+	json_add_string pending_try "$try"
+	json_add_string pending_prev "$prev"
+	json_add_string pending_tries "$tries"
+	json_dump
+}
+
+case "$1" in
+	list)
+		json_init
+		json_add_object "status"; json_close_object
+		json_add_object "qwrt"; json_close_object
+		json_add_object "immortal"; json_close_object
+		json_dump
+		;;
+	call)
+		case "$2" in
+			status)
+				status_json
+				;;
+			qwrt|immortal)
+				slot="$2"
+				cur=$($BS current 2>/dev/null)
+				if [ -z "$cur" ]; then
+					json_init; json_add_string error "cannot detect current slot"; json_dump; exit 0
+				fi
+				if [ "$cur" = "$slot" ]; then
+					json_init; json_add_string error "already $(slot_label "$slot")"; json_dump; exit 0
+				fi
+				if ! $BS "$slot" check >/dev/null 2>&1; then
+					json_init; json_add_string error "$(slot_label "$slot") target validation failed"; json_dump; exit 0
+				fi
+				json_init; json_add_string result "rebooting"; json_dump
+				( sleep 1; $BS "$slot" switch ) >/dev/null 2>&1 &
+				;;
+			*)
+				json_init; json_add_string error "unknown method"; json_dump
+				;;
+		esac
+		;;
+esac

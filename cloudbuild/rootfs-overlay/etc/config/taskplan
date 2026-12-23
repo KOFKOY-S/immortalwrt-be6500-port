@@ -1,0 +1,19 @@
+
+config global
+	option enabled '1'
+	option customscript '# Sh script rules'
+	option customscript2 '# Sh script rules'
+
+config ltime
+	option remarks '开机启动延时30秒执行'
+	option stype '11'
+	option delay '30'
+	option enable '0'
+
+config stime
+	option enable '0'
+	option stype '1'
+	option month '*'
+	option week '0'
+	option hour '11'
+	option minute '00'

@@ -1,0 +1,23 @@
+{
+	"admin/services/taskplan": {
+		"title": "定时计划",
+		"order": 60,
+		"action": { "type": "firstchild" },
+		"depends": { "acl": [ "luci-app-taskplan" ], "uci": { "taskplan": true } }
+	},
+	"admin/services/taskplan/scheduled": {
+		"title": "定时执行任务",
+		"order": 10,
+		"action": { "type": "view", "path": "taskplan/scheduled" }
+	},
+	"admin/services/taskplan/startup": {
+		"title": "开机启动任务",
+		"order": 20,
+		"action": { "type": "view", "path": "taskplan/startup" }
+	},
+	"admin/services/taskplan/log": {
+		"title": "日志查看",
+		"order": 30,
+		"action": { "type": "view", "path": "taskplan/log" }
+	}
+}

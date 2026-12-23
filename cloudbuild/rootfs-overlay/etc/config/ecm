@@ -1,0 +1,7 @@
+
+config ecm 'global'
+	option acceleration_engine 'sfe'
+	option accel_delay_pkts '0'
+	option max_con '65535'
+	option bridge_acc '1'
+

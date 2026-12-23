@@ -1,0 +1,1306 @@
+{
+  "format": 1,
+  "files": {
+    "bin/is-opkg": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "bin/stty": {
+      "type": "symlink",
+      "mode": 420,
+      "target": "/usr/libexec/stty-coreutils",
+      "source": "generated:dependency-alt"
+    },
+    "bin/tar": {
+      "type": "symlink",
+      "mode": 420,
+      "target": "/usr/libexec/tar-gnu",
+      "source": "generated:dependency-alt"
+    },
+    "etc/.app_store.version": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "etc/config/cpufreq": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/ecm": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/istore": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/linkease_app_entry": {
+      "type": "file",
+      "mode": 384,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/qiyougamebooster": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/taskplan": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "generated:taskplan-config"
+    },
+    "etc/config/vantage": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/config/vantage_theme": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/init.d/bootswitch": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/init.d/cpufreq": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/init.d/istore": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "etc/init.d/linkease-app-entry": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:linkease-app-entry"
+    },
+    "etc/init.d/qca-nss-ecm": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "generated:ecm-init-wrapper"
+    },
+    "etc/init.d/qiyou-tun-sfe": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "generated:qiyou-tun-sfe-init"
+    },
+    "etc/init.d/qiyougamebooster": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:qiyougamebooster"
+    },
+    "etc/init.d/taskplan": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "etc/init.d/tasks": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "taskd_1.0.3-2_all.ipk"
+    },
+    "etc/opkg/compatfeeds.conf": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "etc/opkg/keys/a56f16274c6d486b": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "etc/taskplan/taskplan.log": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "generated:taskplan"
+    },
+    "etc/taskplan/taskplancustomscript": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "generated:taskplan"
+    },
+    "etc/taskplan/taskplancustomscript2": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "generated:taskplan"
+    },
+    "etc/taskplan/taskplanrun": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "generated:taskplan"
+    },
+    "etc/uci-defaults/30_luci-app-vantage": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "etc/uci-defaults/30_luci-theme-vantage": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "etc/uci-defaults/99-be6500-cloud-defaults": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "generated:uci-defaults"
+    },
+    "etc/uci-defaults/luci-app-store": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "etc/uci-defaults/luci-i18n-vantage-theme-zh-cn": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-i18n-vantage-theme-zh-cn_1.4.1-r1_all.ipk"
+    },
+    "etc/uci-defaults/luci-i18n-vantage-zh-cn": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-i18n-vantage-zh-cn_1.4.1-r1_all.ipk"
+    },
+    "lib/upgrade/keep.d/luci-app-store": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/bin/boot-immortal.sh": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/bin/boot-qwrt.sh": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/bin/boot-switch.sh": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/bin/findmnt": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:mount-utils"
+    },
+    "usr/bin/mount": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:mount-utils"
+    },
+    "usr/bin/mountpoint": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:mount-utils"
+    },
+    "usr/bin/qiyougamebooster.sh": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:qiyougamebooster"
+    },
+    "usr/bin/script": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:script-utils"
+    },
+    "usr/bin/scriptreplay": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:script-utils"
+    },
+    "usr/bin/taskplan_sync.sh": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/bin/taskplanhandler": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/bin/umount": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:mount-utils"
+    },
+    "usr/lib/lua/luci/controller/cpufreq.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/controller/ecm.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/controller/linkease_apps.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/controller/linkease_auth.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/controller/qiyougamebooster.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-app-qiyougamebooster"
+    },
+    "usr/lib/lua/luci/controller/store.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/controller/tasks-lib.lua": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "usr/lib/lua/luci/i18n/cpufreq.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/i18n/ecm.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/i18n/iStore.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/i18n/iStore.zh-tw.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/i18n/lib-tasks.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "usr/lib/lua/luci/i18n/qiyougamebooster.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-i18n-qiyougamebooster-zh-cn"
+    },
+    "usr/lib/lua/luci/i18n/vantage-theme.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-i18n-vantage-theme-zh-cn_1.4.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/i18n/vantage.zh-cn.lmo": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-i18n-vantage-zh-cn_1.4.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/model/cbi/cpufreq.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/model/cbi/ecm.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/lib/lua/luci/model/cbi/qiyougamebooster.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-app-qiyougamebooster"
+    },
+    "usr/lib/lua/luci/model/linkease/apps.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/model/linkease/apps_compat.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/model/linkease/apps_http.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/model/linkease/apps_openwrt.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/model/linkease/auth.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-lib-linkeaseauth"
+    },
+    "usr/lib/lua/luci/model/tasks.lua": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "usr/lib/lua/luci/view/store/main.htm": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/lib/lua/luci/view/tasks/docker.htm": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "usr/lib/lua/luci/view/tasks/embed.htm": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "usr/lib/lua/luci/view/xterm/embed.htm": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-xterm_4.18.0_all.ipk"
+    },
+    "usr/lib/lua/uci.so": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:libuci-lua"
+    },
+    "usr/lib/opkg/meta/qiyougamebooster.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:app-meta-qiyougamebooster"
+    },
+    "usr/libexec/istore/backup": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/docker": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/ipkg-build": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/ipv4-bin/curl": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/ipv4-bin/wget": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/mirror-bin/curl": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/mirror-bin/wget": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/istore/overlay-backup": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/libexec/rpcd/bootswitch": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/libexec/rpcd/luci.vantage.ports": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/libexec/stty-coreutils": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:coreutils-stty"
+    },
+    "usr/libexec/tar-gnu": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:tar"
+    },
+    "usr/libexec/taskd": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "taskd_1.0.3-2_all.ipk"
+    },
+    "usr/sbin/linkease-app-entry": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "router-pkg:linkease-app-entry"
+    },
+    "usr/sbin/qiyou-tun-sfe-helper": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "generated:qiyou-tun-sfe-helper"
+    },
+    "usr/share/luci/menu.d/luci-app-bootswitch.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/luci/menu.d/luci-app-taskplan.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/luci/menu.d/zz-luci-app-vantage.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/opkg/intercept/rm": {
+      "type": "file",
+      "mode": 493,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "usr/share/rpcd/acl.d/luci-app-bootswitch.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/rpcd/acl.d/luci-app-ecm.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/rpcd/acl.d/luci-app-qiyougamebooster.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-app-qiyougamebooster"
+    },
+    "usr/share/rpcd/acl.d/luci-app-taskplan.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/rpcd/acl.d/luci-app-vantage.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/rpcd/acl.d/luci-theme-vantage.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/rpcd/ucode/luci.vantage": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/ucitrack/luci-app-ecm.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "usr/share/ucode/luci/template/themes/vantage/footer.ut": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/ucode/luci/template/themes/vantage/header.ut": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "usr/share/ucode/luci/template/themes/vantage/sysauth.ut": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/istore/i18n/en.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "www/luci-static/istore/i18n/zh-cn.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "www/luci-static/istore/index.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "www/luci-static/istore/style.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "www/luci-static/istore/vendor.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-store_0.2.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/app-icons/qiyougamebooster.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:app-meta-qiyougamebooster"
+    },
+    "www/luci-static/resources/menu-vantage.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/tasks/tasks.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "www/luci-static/resources/tasks/tasks.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-taskd_1.0.26_all.ipk"
+    },
+    "www/luci-static/resources/vantage-theme/host.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage-theme/nftflow.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage-theme/nftmodel.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/app.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/backdrop.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/chart.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/clients.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/drawer.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/fmt.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/fwglance.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/grid.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/hero.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/insight.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/kit.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/layout.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/model.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/names.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/oui.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/series.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/wifi.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/vantage/wires.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/view/bootswitch/overview.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "www/luci-static/resources/view/taskplan/log.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "www/luci-static/resources/view/taskplan/scheduled.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "www/luci-static/resources/view/taskplan/startup.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-custom"
+    },
+    "www/luci-static/resources/view/vantage/firewall.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/view/vantage/overview.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-app-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/resources/xterm/xterm.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-xterm_4.18.0_all.ipk"
+    },
+    "www/luci-static/resources/xterm/xterm.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-lib-xterm_4.18.0_all.ipk"
+    },
+    "www/luci-static/vantage/apple-touch-icon.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/fonts/OFL.txt": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/fonts/jetbrains-mono-cyrillic.woff2": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/fonts/jetbrains-mono-latin.woff2": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icon-192.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icon-512.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icon-maskable-512.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/alias.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/alias_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/bridge.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/bridge_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/ethernet.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/ethernet_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/loading.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/port_down.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/port_pse_down.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/port_pse_up.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/port_up.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-000-000.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-000-025.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-025-050.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-050-075.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-075-100.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/signal-none.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/switch.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/switch_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/tunnel.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/tunnel_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/vlan.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/vlan_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/vrf.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/vrf_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/wifi.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/wifi_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/wireguard.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/dark/wireguard_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/alias.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/alias_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/bridge.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/bridge_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/ethernet.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/ethernet_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/loading.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/port_down.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/port_pse_down.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/port_pse_up.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/port_up.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-000-000.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-000-025.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-025-050.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-050-075.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-075-100.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/signal-none.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/switch.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/switch_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/tunnel.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/tunnel_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/vlan.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/vlan_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/vrf.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/vrf_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/wifi.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/wifi_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/wireguard.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/icons/light/wireguard_disabled.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/login.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/logo.svg": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/manifest.json": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/text.js": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/luci-static/vantage/vantage.css": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "luci-theme-vantage_1.4.1-r1_all.ipk"
+    },
+    "www/qiyougamebooster.png": {
+      "type": "file",
+      "mode": 420,
+      "target": null,
+      "source": "router-pkg:luci-app-qiyougamebooster"
+    }
+  },
+  "warnings": [
+    "missing on router (router-pkg:luci-i18n-qiyougamebooster-zh-cn): /etc/uci-defaults/luci-i18n-qiyougamebooster-zh-cn",
+    "missing on router (router-pkg:luci-lib-linkeaseauth): /etc/uci-defaults/50_luci-linkeaseauth",
+    "missing on router (router-pkg:linkease-app-entry): /etc/uci-defaults/linkease-app-entry"
+  ]
+}

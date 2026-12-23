@@ -1,0 +1,7 @@
+
+config appearance 'appearance'
+	option brand 'model'
+	option theme 'auto'
+	option login 'stars'
+	option rates '2'
+

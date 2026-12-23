@@ -1,0 +1,8 @@
+#!/bin/sh /etc/rc.common
+# 开机确认 / 自动回滚挂钩（逻辑全部在 /usr/bin/boot-switch.sh boot-hook）
+START=13
+
+start() {
+	[ -x /usr/bin/boot-switch.sh ] && /usr/bin/boot-switch.sh boot-hook >/dev/null 2>&1
+	return 0
+}
