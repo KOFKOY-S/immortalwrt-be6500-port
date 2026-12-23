@@ -134,6 +134,192 @@ bool nf_ct_esp_manip_packet(struct sk_buff *skb, const struct nf_conntrack_tuple
 HDR
 fi
 
+# Another QSDK 6.6 OpenWrt feed header not present in the GitHub kernel mirror.
+# Source: wireless-broadband-alliance/wlan-ap feeds/qca-wifi-7/ipq53xx/files-6.6.
+# Router config has CONFIG_NF_CONNTRACK_DSCPREMARK_EXT disabled, so the helper
+# always returns NULL; only the struct/constants are needed to compile ECM.
+if [ ! -f "$WORK/linux/include/net/netfilter/nf_conntrack_dscpremark_ext.h" ]; then
+cat > "$WORK/linux/include/net/netfilter/nf_conntrack_dscpremark_ext.h" <<'HDR'
+/*
+ **************************************************************************
+ * Copyright (c) 2014-2015, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2023-2024, Qualcomm Innovation Center, Inc. All rights reserved.
+ * Permission to use, copy, modify, and/or distribute this software for
+ * any purpose with or without fee is hereby granted, provided that the
+ * above copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+ * OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ **************************************************************************
+ */
+
+/* DSCP remark conntrack extension APIs. */
+
+#ifndef _NF_CONNTRACK_DSCPREMARK_H
+#define _NF_CONNTRACK_DSCPREMARK_H
+#include <net/netfilter/nf_conntrack.h>
+#include <net/netfilter/nf_conntrack_extend.h>
+
+/* Rule flags */
+#define NF_CT_DSCPREMARK_EXT_DSCP_RULE_VALID 0x1
+
+/* Rule validity */
+#define NF_CT_DSCPREMARK_EXT_RULE_VALID 0x1
+#define NF_CT_DSCPREMARK_EXT_RULE_NOT_VALID 0x0
+
+/* Which QoS features are set flags */
+#define NF_CT_DSCPREMARK_EXT_PRIO 0x1
+#define NF_CT_DSCPREMARK_EXT_DSCP 0x2
+#define NF_CT_DSCPREMARK_EXT_IGS_QOS 0x4
+#define NF_CT_DSCPREMARK_EXT_MARK 0x8
+#define NF_CT_DSCPREMARK_EXT_SAWF 0x10
+
+/*
+ * DSCP remark conntrack extension structure.
+ */
+struct nf_ct_dscpremark_ext {
+	__u32 flow_priority;	/* Original direction packet priority */
+	__u32 reply_priority;	/* Reply direction packet priority */
+	__u32 flow_mark;	/* Original direction packet mark */
+	__u32 reply_mark;	/* Reply direction packet mark */
+	__u32 flow_sawf_meta;	/* Original direction SAWF meta info */
+	__u32 return_sawf_meta;	/* Reply direction SAWF meta info */
+	__u16 igs_flow_qos_tag;	/* Original direction ingress packet priority */
+	__u16 igs_reply_qos_tag;	/* Reply direction ingress packet priority */
+	__u8 flow_dscp;		/* IP DSCP value for original direction */
+	__u8 reply_dscp;	/* IP DSCP value for reply direction */
+	__u8 flow_int_pri;	/* Original direction packet int_pri */
+	__u8 reply_int_pri;	/* Reply direction packet int_pri */
+	__u16 rule_flags;	/* Rule Validity flags */
+	__u16 flow_set_flags;	/* Original direction set flags */
+	__u16 return_set_flags;	/* Reply direction set flags */
+};
+
+/*
+ * nf_ct_dscpremark_ext_find()
+ *	Finds the extension data of the conntrack entry if it exists.
+ */
+static inline struct nf_ct_dscpremark_ext *
+nf_ct_dscpremark_ext_find(const struct nf_conn *ct)
+{
+#ifdef CONFIG_NF_CONNTRACK_DSCPREMARK_EXT
+	return nf_ct_ext_find(ct, NF_CT_EXT_DSCPREMARK);
+#else
+	return NULL;
+#endif
+}
+
+/*
+ * nf_ct_dscpremark_ext_add()
+ *	Adds the extension data to the conntrack entry.
+ */
+static inline
+struct nf_ct_dscpremark_ext *nf_ct_dscpremark_ext_add(struct nf_conn *ct,
+						      gfp_t gfp)
+{
+#ifdef CONFIG_NF_CONNTRACK_DSCPREMARK_EXT
+	struct nf_ct_dscpremark_ext *ncde;
+
+	ncde = nf_ct_ext_add(ct, NF_CT_EXT_DSCPREMARK, gfp);
+	if (!ncde)
+		return NULL;
+
+	return ncde;
+#else
+	return NULL;
+#endif
+};
+
+#ifdef CONFIG_NF_CONNTRACK_DSCPREMARK_EXT
+extern int nf_conntrack_dscpremark_ext_set_dscp_rule_valid(struct nf_conn *ct);
+extern int nf_conntrack_dscpremark_ext_get_dscp_rule_validity(struct nf_conn *ct);
+#endif /* CONFIG_NF_CONNTRACK_DSCPREMARK_EXT */
+
+#endif /* _NF_CONNTRACK_DSCPREMARK_H */
+HDR
+fi
+
+# QSDK 6.6 feed header for NPTv6 conntrack extension (same wlan-ap source).
+# Router config has CONFIG_NF_CONNTRACK_NPTV6_EXT disabled.
+if [ ! -f "$WORK/linux/include/net/netfilter/nf_conntrack_nptv6_ext.h" ]; then
+cat > "$WORK/linux/include/net/netfilter/nf_conntrack_nptv6_ext.h" <<'HDR'
+/*
+ * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted, provided that the above
+ * copyright notice and this permission notice appear in all copies.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+ * WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+ * MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ * ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+ * WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ * ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+ * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+
+/* NPTv6 conntrack extension APIs. */
+
+#ifndef _NF_CONNTRACK_NPTV6_EXT_H
+#define _NF_CONNTRACK_NPTV6_EXT_H
+#include <net/netfilter/nf_conntrack.h>
+#include <net/netfilter/nf_conntrack_extend.h>
+#include <net/netfilter/nf_nat.h>
+
+#define NF_CT_NPTV6_EXT_SNPT	0x1
+#define NF_CT_NPTV6_EXT_DNPT	0x2
+
+/*
+ * NPTv6 Conntrack Extension Structure
+ */
+struct nf_ct_nptv6_ext {
+	__u32 src_pfx[4];	/* Source prefix of the translator */
+	__u32 dst_pfx[4];	/* Destination prefix of the translator */
+	__u16 nptv6_flags;	/* Flags used by the translator */
+	__u8 src_pfx_len;	/* Source Prefix length */
+	__u8 dst_pfx_len;	/* Destination Prefix length */
+};
+
+/*
+ * nf_ct_nptv6_ext_find()
+ *	Finds the extension data of the conntrack entry if it exists.
+ */
+static inline struct nf_ct_nptv6_ext *nf_ct_nptv6_ext_find(const struct nf_conn *ct)
+{
+#ifdef CONFIG_NF_CONNTRACK_NPTV6_EXT
+	return nf_ct_ext_find(ct, NF_CT_EXT_NPTV6);
+#else
+	return NULL;
+#endif
+}
+
+/*
+ * nf_ct_nptv6_ext_add()
+ *	Adds the extension data to the conntrack entry.
+ */
+static inline struct nf_ct_nptv6_ext *nf_ct_nptv6_ext_add(struct nf_conn *ct, gfp_t gfp)
+{
+#ifdef CONFIG_NF_CONNTRACK_NPTV6_EXT
+	return nf_ct_ext_add(ct, NF_CT_EXT_NPTV6, gfp);
+#else
+	return NULL;
+#endif
+}
+
+#ifdef CONFIG_NF_CONNTRACK_NPTV6_EXT
+extern int nf_conntrack_nptv6_ext_set_snpt(struct nf_conn *ct, struct nf_npt_info *npt);
+extern int nf_conntrack_nptv6_ext_set_dnpt(struct nf_conn *ct, struct nf_npt_info *npt);
+#endif
+#endif /* _NF_CONNTRACK_NPTV6_EXT_H */
+HDR
+fi
+
 # Prepare the kernel build tree with the exact config dump from the running router.
 cp "$REPO_ROOT/cloudbuild/ecm/kernel.config" "$WORK/linux/.config"
 (
