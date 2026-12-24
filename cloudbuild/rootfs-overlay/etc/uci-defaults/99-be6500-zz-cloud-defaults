@@ -6,8 +6,12 @@
 # restores its own snapshot files (luci, network, wireless, dhcp, firewall)
 # over /etc/config on a clean install. Apply the cloud defaults here so they
 # survive that snapshot restore.
-set -eu
+set -e
 
+# /lib/functions.sh reads $IPKG_INSTROOT near its tail.  Initialize it and
+# source before enabling nounset (we intentionally avoid -u here) so S10boot
+# never aborts before applying any cloud default.
+IPKG_INSTROOT="${IPKG_INSTROOT:-}"
 [ -r /lib/functions.sh ] && . /lib/functions.sh 2>/dev/null || true
 
 # S10boot runs uci-defaults before S12log creates /dev/log.  Never let a
@@ -17,19 +21,6 @@ log() {
 }
 
 log "applying cloud defaults after base snapshot"
-
-preserved_config=0
-if [ -f /sysupgrade.tgz ] || [ -f /tmp/sysupgrade.tar ]; then
-	preserved_config=1
-fi
-# If an earlier cloud finalizer never completed (e.g. broken v8 config kept
-# across sysupgrade), luci.main.cloud_defaults_applied is absent. Treat that
-# as a first cloud-defaults run so IPv6-off/other defaults apply now; once
-# applied, future kept-settings upgrades preserve the user's IPv6 choice.
-cloud_applied="$(uci -q get luci.main.cloud_defaults_applied 2>/dev/null || true)"
-if [ "$preserved_config" = 1 ] && [ "$cloud_applied" != 1 ]; then
-	preserved_config=0
-fi
 
 # 1. Vantage theme. On a clean install the base snapshot resets luci to
 #    bootstrap, so register and select Vantage again after that restore.
@@ -150,35 +141,20 @@ if command -v hexdump >/dev/null 2>&1; then
 	fi
 fi
 
-# 4. Fresh-install IPv6 defaults matching the user's current router state:
-#    WAN6 disabled and LAN RA/DHCPv6 disabled. Preserved configurations are
-#    left untouched so a user can enable IPv6 later and keep it across upgrades.
-if [ "$preserved_config" = 0 ]; then
-	uci -q set network.wan6.disabled='1' || true
-	uci -q set network.wan6.auto='0' || true
-	uci -q commit network || true
-	uci -q set dhcp.lan.ra='disabled' || true
-	uci -q set dhcp.lan.dhcpv6='disabled' || true
-	uci -q commit dhcp || true
-fi
-
-# 5. Runtime helpers and service enablement.
+# 4. Runtime helpers and service enablement.
+#    IPv6 settings are intentionally left at the base image defaults; this
+#    firmware does not disable IPv6/wan6 on first boot.
 ln -sfn /usr/libexec/tar-gnu /bin/tar 2>/dev/null || true
 ln -sfn /usr/libexec/stty-coreutils /bin/stty 2>/dev/null || true
 ln -sfn libacl.so.1.1.2302 /usr/lib/libacl.so.1 2>/dev/null || true
 ln -sfn libacl.so.1.1.2302 /usr/lib/libacl.so 2>/dev/null || true
 
-mkdir -p /etc/taskplan
-[ -s /etc/taskplan/taskplan.log ] || : > /etc/taskplan/taskplan.log
+mkdir -p /etc/taskplan 2>/dev/null || true
+[ -s /etc/taskplan/taskplan.log ] || : > /etc/taskplan/taskplan.log 2>/dev/null || true
 chmod +x /etc/init.d/taskplan 2>/dev/null || true
 for svc in cpufreq qca-nss-ecm bootswitch qiyougamebooster qiyou-tun-sfe istore tasks taskplan linkease-app-entry cron; do
 	[ -x "/etc/init.d/$svc" ] && "/etc/init.d/$svc" enable 2>/dev/null || true
 done
-
-# Marker lives in /etc/config/luci (preserved by sysupgrade) so a successful
-# cloud finalizer runs the fresh-install defaults only once per new config.
-uci -q set luci.main.cloud_defaults_applied='1' || true
-uci -q commit luci || true
 
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
 exit 0

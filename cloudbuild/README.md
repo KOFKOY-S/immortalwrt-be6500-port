@@ -23,11 +23,11 @@
 | 全新启动 Vantage 主题被改回 Bootstrap | `99-be6500-current-config` 在 `99-be6500-cloud-defaults` 之后恢复快照并覆盖 `/etc/config/luci` | 新增 `99-be6500-zz-cloud-defaults`，排序在 `current-config` 之后，重新应用 Vantage 和所有云定制默认值 |
 | 奇游解包失败 / 运行时不能启动 | 镜像缺少 `libacl.so.1`，`/usr/libexec/tar-gnu` 依赖它 | overlay 内置 `libacl.so.1.1.2302` 及 `.so`/`.so.1` 符号链接、opkg 元数据 |
 | 全新安装 MAC 不正确 | 快照 `network`/`wireless` 覆盖了 board.d 生成的 MAC | `99-be6500-zz-cloud-defaults` 从 `factory` 分区读取 WAN/LAN/radio1/radio0，并生成 radio2 MAC（radio0+1），写入配置 |
-| 新刷默认 IPv6 是开启的 | 快照 `network`/`dhcp` 默认启用 wan6 和 LAN RA/DHCPv6 | 全新安装默认关闭 `wan6`、LAN RA 和 DHCPv6；保留配置升级不覆盖用户设置 |
-| 最终启动脚本每次启动失败，Vantage / MAC / IPv6 / ECM 均未应用 | `S10boot` 执行 uci-defaults 时 `/dev/log` 尚未由 `S12log` 创建，脚本首行未保护的 `logger` 在 `set -eu` 下直接退出 | `99-be6500-zz-cloud-defaults` 所有 logger 改为容错 `log()`；ECM 在引擎为空或 `auto` 时强制写 `sfe` 并补齐参数（显式 ppe/ppe-sfe 保留） |
+| 新刷 IPv6 默认值 | 基线快照默认启用 wan6 和 LAN RA/DHCPv6 | 按 2026-12-24 指示，首次刷入不再关闭 IPv6，保持基线默认，不写 `network.wan6` / `dhcp.lan` 的 IPv6 项 |
+| 最终启动脚本每次启动失败，Vantage / MAC / ECM 均未应用 | S10boot 时 `/dev/log` 尚未创建，`logger` 在 `set -eu` 下退出；v10 修复 logger 后，`set -u` 又在 source `/lib/functions.sh` 第 536 行因 `IPKG_INSTROOT` 未定义以 rc=2 退出 | `99-be6500-zz-cloud-defaults` logger 容错；v11 改为 `set -e`（不启用 `-u`），先初始化 `IPKG_INSTROOT` 并 source `/lib/functions.sh`；ECM 在引擎为空或 `auto` 时强制写 `sfe` 并补齐参数（显式 ppe/ppe-sfe 保留） |
+| ECM 启动后被改回 `auto` 并重载 | 基础 `/usr/sbin/be6500-qos-apply` 在无客户端/访客限速时执行 `set_engine auto`，QoS watcher/hotplug 在 WAN/LAN 事件后触发 | overlay 覆盖 `be6500-qos-apply`：无限速配置时只清理 qdiscs，不修改 ECM 引擎；仅实际配置限速时才切 SFE |
 | 新刷首次启动时新启用服务不运行（需二次重启） | uci-defaults 在 S10boot 才创建 `/etc/rc.d` 链接，而 rcS 已生成本轮启动列表 | `build-firmware.sh` 在镜像内预创建全部自定义服务 S/K rc.d 符号链接 |
 | `qiyou-tun-sfe` 每 5 秒退出并重启刷日志 | helper 是一次性脚本，但 procd 配置了 respawn | `qiyou-tun-sfe` 改为无 procd 的一次性 S98 服务，不再进入 respawn 循环 |
-| 从旧版保留配置升级时 IPv6 仍开启 | `sysupgrade.tgz` 存在被判定为“保留配置”，跳过 IPv6 关闭；但旧版最终脚本从未成功运行 | 最终脚本成功写入 `luci.main.cloud_defaults_applied=1`；无该标记的保留配置按首次应用处理，补关 IPv6，之后不再覆盖用户选择 |
 | 奇游 TUN 实验镜像 | `ecm.ko` 以 SFE 软件快速路径处理 TUN；并非 PPE 硬件卸载 | 实验镜像保留 `ecm_tun_sfe_offload` 与 `ecm.ko.stock`；实机验证 Steam 流量经 `tun` + SFE，非硬件卸载 |
 
 注：U-Boot 环境本身不在 rootfs 镜像内，镜像只能做**刷写前检查**防止误刷；新固件仍要求设备的 U-Boot `bootcmd` 已修正或由用户先 `fw_setenv` 修复。
@@ -55,7 +55,7 @@
 
 - 备份当前配置（尤其双系统切换状态、网络/PPI、奇游绑定信息）。
 - 校验 `SHA256SUMS` 后再刷写；只刷 `jdcloud_be6500_usb_native` 对应的 sysupgrade 镜像。
-- 保留设置升级时，当前路由器已有 `/etc/config/*` 会保留；首次全新刷写时由 `/etc/uci-defaults/99-be6500-zz-cloud-defaults` 在基线快照之后设置 Vantage、ECM、CPUfreq 默认值、Factory MAC、IPv6 默认关闭并启用服务。
+- 保留设置升级时，当前路由器已有 `/etc/config/*` 会保留；新刷时由 `/etc/uci-defaults/99-be6500-zz-cloud-defaults` 在基线快照之后设置 Vantage、ECM 默认 SFE、Factory MAC 并启用服务；IPv6 保持基线默认。
 - 新镜像已内置 stock 双槽升级脚本和 fwtool metadata；刷写前仍会检查 U-Boot `bootcmd` 读取长度，不足会拒绝刷写，避免红灯。
 
 ## 触发方式

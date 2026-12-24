@@ -23,13 +23,16 @@ SHA256: 4ad0c05bf587dc80104ece302a748c0dd6099c98cbbd05ff96d2317858144b5e。
 - Vantage 主题最终启动脚本排序修正，避免被 99-be6500-current-config 快照覆盖
 - 内置 libacl.so.1.1.2302 及 libacl.so / libacl.so.1 符号链接，修复奇游 GNU tar 解包
 - 从 factory 分区读取并应用 WAN/LAN/radio0/radio1/radio2 MAC（通用、不硬编码单机 MAC）
-- 全新安装默认关闭 WAN6 与 LAN RA/DHCPv6；保留配置升级不覆盖用户 IPv6 设置
+- 按用户要求，首次刷入不关闭 IPv6：保留基线 IPv6 设置，不再写 `wan6.disabled` 或 LAN RA/DHCPv6
 - 修复 99-be6500-zz-cloud-defaults 在 S10boot 阶段 logger 失败导致整套默认值未应用：
   logger 改为容错；ECM acceleration_engine 为空/auto 时强制设为 sfe，并补齐参数
+- 修复 99-be6500-zz-cloud-defaults 在 `set -eu` 下 source `/lib/functions.sh` 时因
+  `IPKG_INSTROOT` 未定义以 rc=2 退出的问题：改为 `set -e`，先初始化 `IPKG_INSTROOT`
+  并 source `/lib/functions.sh`，确保 Vantage、ECM、Factory MAC 和服务启用真正执行
+- 覆盖 `/usr/sbin/be6500-qos-apply`：未配置客户端/访客限速时不再把 ECM 重置为 `auto`，
+  避免 WAN/LAN hotplug 或 qos-watch 把 SFE 引擎改回 auto 并重载 ECM
 - 在镜像中预创建自定义服务的 /etc/rc.d S/K 符号链接，解决首次启动新启用服务需二次重启才运行
 - qiyou-tun-sfe 改为一次性 S98 服务，移除 procd respawn，停止每 5 秒重启刷日志
-- 最终脚本成功完成后写入 luci.main.cloud_defaults_applied=1；从旧的 v8 保留配置升级时
-  也会补做一次 IPv6 关闭等全新默认值，之后保留用户选择
 
 TUN 加速说明：
 - 稳定镜像：保留上游 v84 原始 ecm.ko，不包含实验性内核模块修改。

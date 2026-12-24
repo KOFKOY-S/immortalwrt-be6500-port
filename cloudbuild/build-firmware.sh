@@ -67,6 +67,7 @@ for f in \
   "$WORK/rootfs-stable/lib/upgrade/mmc.sh" \
   "$WORK/rootfs-stable/etc/uci-defaults/99-be6500-cloud-defaults" \
   "$WORK/rootfs-stable/etc/uci-defaults/99-be6500-zz-cloud-defaults" \
+  "$WORK/rootfs-stable/usr/sbin/be6500-qos-apply" \
   "$WORK/rootfs-stable/etc/init.d/qca-nss-ecm" \
   "$WORK/rootfs-stable/etc/init.d/taskplan" \
   "$WORK/rootfs-stable/etc/init.d/bootswitch" \
@@ -135,11 +136,11 @@ Vantage 主题 1.4.1 (finalized after base current-config snapshot)
 奇游联机宝加速器插件 (qiyougamebooster, 运行时按需下载; libacl 已内置)
 Qiyou TUN SFE fast-xmit helper (one-shot at S98, no respawn loop; experimental ECM module is a separate image)
 First-boot rc.d symlinks pre-created for custom services (no second-boot dependency)
-Cloud finalizer: guarded logger, forces ECM engine sfe when empty/auto, preserves explicit choices
-Cloud finalizer marker in luci.main.cloud_defaults_applied: applies IPv6-off once on broken-v8 kept config
+Cloud finalizer: guarded logger, IPKG_INSTROOT-safe source of /lib/functions.sh, forces ECM engine sfe when empty/auto, preserves explicit choices
+BE6500 QoS patch: does not reset ECM engine to auto when no per-client/guest limits are configured
 Stock dual-slot upgrade layout (lib/upgrade/platform.sh + mmc.sh)
 Factory MAC application from /dev/mmcblk0p25 (wan/lan/radio0/radio1/radio2)
-IPv6 fresh-install defaults: wan6 + LAN RA/DHCPv6 disabled
+IPv6 settings left at base defaults (no first-boot IPv6 disable)
 Sysupgrade archive: directory entry + fwtool metadata trailer (REQUIRE_IMAGE_METADATA=1)
 U-Boot bootcmd read-length preflight check (prevents truncated FIT read brick)
 EOF
@@ -167,6 +168,14 @@ for p in \
   www/luci-static/resources/view/taskplan/scheduled.js usr/bin/boot-switch.sh; do
   [ -e "$WORK/rootfs-stable/$p" ] || { echo "missing overlay file: $p" >&2; exit 1; }
 done
+if grep -q 'set_engine auto' "$WORK/rootfs-stable/usr/sbin/be6500-qos-apply"; then
+  echo "ERROR: be6500-qos-apply still resets ECM to auto" >&2
+  exit 1
+fi
+if grep -qE 'network\.wan6\.disabled|dhcp\.lan\.(ra|dhcpv6)' "$WORK/rootfs-stable/etc/uci-defaults/99-be6500-zz-cloud-defaults"; then
+  echo "ERROR: cloud finalizer still touches IPv6 settings" >&2
+  exit 1
+fi
 [ -L "$WORK/rootfs-stable/bin/tar" ] || { echo "/bin/tar is not a symlink" >&2; exit 1; }
 [ -L "$WORK/rootfs-stable/usr/lib/libacl.so.1" ] || { echo "libacl.so.1 is not a symlink" >&2; exit 1; }
 [ -f "$REPO_ROOT/cloudbuild/repack_sysupgrade.py" ] || { echo "missing repack_sysupgrade.py" >&2; exit 1; }
@@ -282,14 +291,14 @@ Fix set included:
 - sysupgrade directory entry + fwtool metadata trailer (Image metadata not present fix)
 - U-Boot bootcmd read-length preflight guard (truncated FIT read fix)
 - Vantage theme finalizer after base current-config snapshot
-- cloud finalizer logger guard (works before /dev/log exists)
+- cloud finalizer logger guard + IPKG_INSTROOT-safe source (set -e, no nounset; fixes S10boot rc=2)
 - ECM acceleration_engine forced to sfe when empty/auto (fresh install fix)
+- be6500-qos-apply patched: no ECM auto reset when no QoS limits configured
 - pre-created rc.d symlinks so first-boot services start without a second reboot
 - qiyou-tun-sfe converted to one-shot S98 helper (stops 5-second respawn loop)
-- cloud finalizer completion marker so kept-settings upgrade from broken v8 applies IPv6-off once
 - libacl.so.1 bundled for Qiyou GNU tar runtime
 - factory partition MAC application (wan/lan/radio0/radio1/radio2)
-- fresh-install IPv6 disabled defaults (wan6 + LAN RA/DHCPv6)
+- IPv6 left at base defaults (no first-boot IPv6 disable)
 WARNING: Pre-release custom image built on top of upstream v84 kernels/modules.
 Back up your current config/firmware before flashing. Verify SHA256 before flashing.
 Experimental image replaces ecm.ko with a patched module; keep stock image available.
