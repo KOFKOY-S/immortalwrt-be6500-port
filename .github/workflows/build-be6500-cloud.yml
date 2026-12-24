@@ -63,7 +63,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            squashfs-tools kmod curl ca-certificates tar coreutils
+            squashfs-tools kmod curl ca-certificates tar coreutils python3
 
       - name: Download experimental ecm.ko (if built)
         continue-on-error: true

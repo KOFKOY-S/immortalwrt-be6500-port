@@ -63,6 +63,10 @@ cp -a "$REPO_ROOT/cloudbuild/rootfs-overlay/." "$WORK/rootfs-stable/"
 find "$WORK/rootfs-stable/etc/config" -type f -exec chmod 0644 {} +
 # Make sure key executables are executable even if archive extraction was odd.
 for f in \
+  "$WORK/rootfs-stable/lib/upgrade/platform.sh" \
+  "$WORK/rootfs-stable/lib/upgrade/mmc.sh" \
+  "$WORK/rootfs-stable/etc/uci-defaults/99-be6500-cloud-defaults" \
+  "$WORK/rootfs-stable/etc/uci-defaults/99-be6500-zz-cloud-defaults" \
   "$WORK/rootfs-stable/etc/init.d/qca-nss-ecm" \
   "$WORK/rootfs-stable/etc/init.d/taskplan" \
   "$WORK/rootfs-stable/etc/init.d/bootswitch" \
@@ -77,21 +81,35 @@ for f in \
   "$WORK/rootfs-stable/bin/is-opkg"; do
   if [ -e "$f" ]; then chmod 0755 "$f"; fi
 done
-# Symlinks required by OpenWrt packages that use alternatives.
-mkdir -p "$WORK/rootfs-stable/bin"
+# Symlinks required by OpenWrt packages and the Qiyou runtime (tar-gnu needs
+# libacl.so.1; the stock v84 image does not ship libacl).
+mkdir -p "$WORK/rootfs-stable/bin" "$WORK/rootfs-stable/usr/lib"
 ln -sfn /usr/libexec/tar-gnu "$WORK/rootfs-stable/bin/tar"
 ln -sfn /usr/libexec/stty-coreutils "$WORK/rootfs-stable/bin/stty"
+if [ -f "$WORK/rootfs-stable/usr/lib/libacl.so.1.1.2302" ]; then
+  ln -sfn libacl.so.1.1.2302 "$WORK/rootfs-stable/usr/lib/libacl.so.1"
+  ln -sfn libacl.so.1.1.2302 "$WORK/rootfs-stable/usr/lib/libacl.so"
+else
+  echo "missing overlay libacl.so.1.1.2302" >&2
+  exit 1
+fi
 
 mkdir -p "$WORK/rootfs-stable/etc/be6500-cloud-build"
+echo "==> Writing firmware feature metadata"
 cat > "$WORK/rootfs-stable/etc/be6500-cloud-build/features.txt" <<'EOF'
 CPU 性能优化调节 (cpufreq)
 iStore 市场 (luci-app-store + taskd + linkease)
 服务 -> 定时计划 (taskplan)
 系统 -> 系统切换 (bootswitch)
 网络 -> ECM 硬件加速设置 (sfe engine)
-Vantage 主题 1.4.1
-奇游联机宝加速器插件 (qiyougamebooster, 运行时按需下载)
-Qiyou TUN SFE fast-xmit helper (software SFE path, experimental ECM module is a separate optional image)
+Vantage 主题 1.4.1 (finalized after base current-config snapshot)
+奇游联机宝加速器插件 (qiyougamebooster, 运行时按需下载; libacl 已内置)
+Qiyou TUN SFE fast-xmit helper (software SFE path; experimental ECM module is a separate image)
+Stock dual-slot upgrade layout (lib/upgrade/platform.sh + mmc.sh)
+Factory MAC application from /dev/mmcblk0p25 (wan/lan/radio0/radio1/radio2)
+IPv6 fresh-install defaults: wan6 + LAN RA/DHCPv6 disabled
+Sysupgrade archive: directory entry + fwtool metadata trailer (REQUIRE_IMAGE_METADATA=1)
+U-Boot bootcmd read-length preflight check (prevents truncated FIT read brick)
 EOF
 {
   echo "build_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -108,6 +126,9 @@ for p in \
   etc/config/cpufreq etc/config/ecm etc/config/qiyougamebooster etc/config/taskplan \
   etc/init.d/cpufreq etc/init.d/qca-nss-ecm etc/init.d/taskplan etc/init.d/bootswitch \
   etc/init.d/qiyougamebooster etc/init.d/istore etc/uci-defaults/99-be6500-cloud-defaults \
+  etc/uci-defaults/99-be6500-zz-cloud-defaults \
+  lib/upgrade/platform.sh lib/upgrade/mmc.sh \
+  usr/lib/libacl.so.1.1.2302 usr/lib/libacl.so.1 usr/lib/libacl.so \
   usr/lib/lua/luci/controller/cpufreq.lua usr/lib/lua/luci/controller/ecm.lua \
   usr/lib/lua/luci/controller/store.lua usr/lib/lua/luci/controller/qiyougamebooster.lua \
   www/luci-static/vantage/vantage.css www/luci-static/resources/view/bootswitch/overview.js \
@@ -115,6 +136,9 @@ for p in \
   [ -e "$WORK/rootfs-stable/$p" ] || { echo "missing overlay file: $p" >&2; exit 1; }
 done
 [ -L "$WORK/rootfs-stable/bin/tar" ] || { echo "/bin/tar is not a symlink" >&2; exit 1; }
+[ -L "$WORK/rootfs-stable/usr/lib/libacl.so.1" ] || { echo "libacl.so.1 is not a symlink" >&2; exit 1; }
+[ -f "$REPO_ROOT/cloudbuild/repack_sysupgrade.py" ] || { echo "missing repack_sysupgrade.py" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "python3 is required for sysupgrade repacking" >&2; exit 1; }
 
 make_squashfs() {
   local src="$1" dst="$2"
@@ -134,10 +158,39 @@ pack_image() {
   cp -a "$SYSDIR" "$pack/"
   local d="$pack/$(basename "$SYSDIR")"
   cp "$root_sq" "$d/root"
-  (cd "$pack" && tar --format=ustar -cf "$out_file.tmp" "$(basename "$SYSDIR")/CONTROL" "$(basename "$SYSDIR")/kernel" "$(basename "$SYSDIR")/root")
-  mv "$out_file.tmp" "$out_file"
+  local tmp="$out_file.tmp"
+  (cd "$pack" && tar --format=ustar -cf "$tmp" "$(basename "$SYSDIR")/CONTROL" "$(basename "$SYSDIR")/kernel" "$(basename "$SYSDIR")/root")
+  # OpenWrt's validate_firmware_image/platform_check_image requires a tar
+  # directory entry (sysupgrade-jdcloud_be6500/) and an appended fwtool
+  # metadata trailer (REQUIRE_IMAGE_METADATA=1). Without these LuCI rejects
+  # the image with "Image metadata not present / Invalid sysupgrade archive".
+  python3 "$REPO_ROOT/cloudbuild/repack_sysupgrade.py" "$tmp" "$out_file" \
+    > "$WORK/$(basename "$out_file").repack.json"
+  rm -f "$tmp"
+  cat "$WORK/$(basename "$out_file").repack.json"
   tar -tf "$out_file" > "$WORK/$(basename "$out_file").tar-list.txt"
+  grep -qx "$(basename "$SYSDIR")/" "$WORK/$(basename "$out_file").tar-list.txt"
   grep -qx "$(basename "$SYSDIR")/root" "$WORK/$(basename "$out_file").tar-list.txt"
+  python3 - "$out_file" <<'PY'
+import json
+import struct
+import sys
+
+raw = open(sys.argv[1], "rb").read()
+trailer = raw[-16:]
+if trailer[:4] != b"FWx0":
+    raise SystemExit("missing FWx0 fwtool metadata trailer")
+trailer_size = struct.unpack(">I", trailer[12:16])[0]
+meta_len = trailer_size - 24
+if meta_len <= 0 or meta_len > len(raw) - 16:
+    raise SystemExit("invalid fwtool metadata size")
+meta = json.loads(raw[len(raw) - 16 - meta_len:len(raw) - 16].decode("utf-8"))
+if meta.get("supported_devices") != ["jdcloud,be6500"]:
+    raise SystemExit(f"unexpected supported_devices: {meta.get('supported_devices')}")
+if meta.get("version", {}).get("board") != "jdcloud_be6500":
+    raise SystemExit("unexpected metadata board")
+print("fwtool metadata verified:", json.dumps(meta.get("version", {}), ensure_ascii=False))
+PY
 }
 
 echo "==> Repacking stable squashfs + sysupgrade tar"
@@ -192,9 +245,17 @@ Stable image: ${OUT_STABLE}
 Experimental TUN/SFE image: $([ "$EXP_WRITTEN" = 1 ] && echo "$OUT_EXP" || echo "not built (ecm module unavailable)")
 Source commit: ${GITHUB_SHA:-unknown}
 Built UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+Fix set included:
+- stock dual-slot upgrade scripts (lib/upgrade/platform.sh + mmc.sh)
+- sysupgrade directory entry + fwtool metadata trailer (Image metadata not present fix)
+- U-Boot bootcmd read-length preflight guard (truncated FIT read fix)
+- Vantage theme finalizer after base current-config snapshot
+- libacl.so.1 bundled for Qiyou GNU tar runtime
+- factory partition MAC application (wan/lan/radio0/radio1/radio2)
+- fresh-install IPv6 disabled defaults (wan6 + LAN RA/DHCPv6)
 WARNING: Pre-release custom image built on top of upstream v84 kernels/modules.
 Back up your current config/firmware before flashing. Verify SHA256 before flashing.
-Experimental image replaces ecm.ko with an unverified patch; keep stock image available.
+Experimental image replaces ecm.ko with a patched module; keep stock image available.
 EOF
 )
 ls -lh "$OUT_DIR"
