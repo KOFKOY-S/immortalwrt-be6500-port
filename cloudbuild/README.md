@@ -24,6 +24,9 @@
 | 奇游解包失败 / 运行时不能启动 | 镜像缺少 `libacl.so.1`，`/usr/libexec/tar-gnu` 依赖它 | overlay 内置 `libacl.so.1.1.2302` 及 `.so`/`.so.1` 符号链接、opkg 元数据 |
 | 全新安装 MAC 不正确 | 快照 `network`/`wireless` 覆盖了 board.d 生成的 MAC | `99-be6500-zz-cloud-defaults` 从 `factory` 分区读取 WAN/LAN/radio1/radio0，并生成 radio2 MAC（radio0+1），写入配置 |
 | 新刷默认 IPv6 是开启的 | 快照 `network`/`dhcp` 默认启用 wan6 和 LAN RA/DHCPv6 | 全新安装默认关闭 `wan6`、LAN RA 和 DHCPv6；保留配置升级不覆盖用户设置 |
+| 最终启动脚本每次启动失败，Vantage / MAC / IPv6 / ECM 均未应用 | `S10boot` 执行 uci-defaults 时 `/dev/log` 尚未由 `S12log` 创建，脚本首行未保护的 `logger` 在 `set -eu` 下直接退出 | `99-be6500-zz-cloud-defaults` 所有 logger 改为容错 `log()`；ECM 在引擎为空或 `auto` 时强制写 `sfe` 并补齐参数（显式 ppe/ppe-sfe 保留） |
+| 新刷首次启动时新启用服务不运行（需二次重启） | uci-defaults 在 S10boot 才创建 `/etc/rc.d` 链接，而 rcS 已生成本轮启动列表 | `build-firmware.sh` 在镜像内预创建全部自定义服务 S/K rc.d 符号链接 |
+| `qiyou-tun-sfe` 每 5 秒退出并重启刷日志 | helper 是一次性脚本，但 procd 配置了 respawn | `qiyou-tun-sfe` 改为无 procd 的一次性 S98 服务，不再进入 respawn 循环 |
 | 奇游 TUN 实验镜像 | `ecm.ko` 以 SFE 软件快速路径处理 TUN；并非 PPE 硬件卸载 | 实验镜像保留 `ecm_tun_sfe_offload` 与 `ecm.ko.stock`；实机验证 Steam 流量经 `tun` + SFE，非硬件卸载 |
 
 注：U-Boot 环境本身不在 rootfs 镜像内，镜像只能做**刷写前检查**防止误刷；新固件仍要求设备的 U-Boot `bootcmd` 已修正或由用户先 `fw_setenv` 修复。

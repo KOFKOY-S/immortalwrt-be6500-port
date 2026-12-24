@@ -10,7 +10,13 @@ set -eu
 
 [ -r /lib/functions.sh ] && . /lib/functions.sh 2>/dev/null || true
 
-logger -t be6500-cloud-finalize "applying cloud defaults after base snapshot"
+# S10boot runs uci-defaults before S12log creates /dev/log.  Never let a
+# logger failure (or a missing /dev/log) abort the whole finalizer.
+log() {
+	logger -t be6500-cloud-finalize "$*" 2>/dev/null || true
+}
+
+log "applying cloud defaults after base snapshot"
 
 preserved_config=0
 if [ -f /sysupgrade.tgz ] || [ -f /tmp/sysupgrade.tar ]; then
@@ -29,14 +35,20 @@ esac
 uci -q set luci.main.lang='zh_cn' || true
 uci -q commit luci || true
 
-# 2. ECM SFE defaults (only fill when missing so preserved choices survive).
-if [ -z "$(uci -q get ecm.global.acceleration_engine 2>/dev/null || true)" ]; then
+# 2. ECM SFE defaults. The base snapshot ships 'auto'; force 'sfe' on a clean
+#    install / when the value is still auto, while preserving an explicit
+#    user choice such as ppe or ppe-sfe on a kept-settings upgrade.
+ecm_engine="$(uci -q get ecm.global.acceleration_engine 2>/dev/null || true)"
+if [ -z "$ecm_engine" ] || [ "$ecm_engine" = "auto" ]; then
 	uci -q set ecm.global.acceleration_engine='sfe' || true
-	uci -q set ecm.global.accel_delay_pkts='0' || true
-	uci -q set ecm.global.max_con='65535' || true
-	uci -q set ecm.global.bridge_acc='1' || true
-	uci -q commit ecm || true
 fi
+[ -n "$(uci -q get ecm.global.accel_delay_pkts 2>/dev/null || true)" ] || \
+	uci -q set ecm.global.accel_delay_pkts='0' || true
+[ -n "$(uci -q get ecm.global.max_con 2>/dev/null || true)" ] || \
+	uci -q set ecm.global.max_con='65535' || true
+[ -n "$(uci -q get ecm.global.bridge_acc 2>/dev/null || true)" ] || \
+	uci -q set ecm.global.bridge_acc='1' || true
+uci -q commit ecm || true
 
 # Keep nft flowtables disabled; ECM/SFE is the only acceleration owner.
 uci -q set firewall.@defaults[0].flow_offloading='0' || true
@@ -94,7 +106,9 @@ if command -v hexdump >/dev/null 2>&1; then
 		radio1_mac="$(be6500_mac_at "$factory_part" 86 || true)"
 		radio0_mac="$(be6500_mac_at "$factory_part" 92 || true)"
 		radio2_mac=""
-		[ -n "$radio0_mac" ] && radio2_mac="$(be6500_mac_next "$radio0_mac" || true)"
+		if [ -n "$radio0_mac" ]; then
+			radio2_mac="$(be6500_mac_next "$radio0_mac" || true)"
+		fi
 
 		if [ -n "$wan_mac" ]; then
 			uci -q set network.wan.macaddr="$wan_mac" || true
@@ -122,9 +136,9 @@ if command -v hexdump >/dev/null 2>&1; then
 		fi
 		uci -q commit network || true
 		uci -q commit wireless || true
-		logger -t be6500-cloud-finalize "factory MACs applied: wan=$wan_mac lan=$lan_mac radio0=$radio0_mac radio1=$radio1_mac radio2=$radio2_mac"
+		log "factory MACs applied: wan=$wan_mac lan=$lan_mac radio0=$radio0_mac radio1=$radio1_mac radio2=$radio2_mac"
 	else
-		logger -t be6500-cloud-finalize "factory partition not found; keeping existing MAC configuration"
+		log "factory partition not found; keeping existing MAC configuration"
 	fi
 fi
 

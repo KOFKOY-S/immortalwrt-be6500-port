@@ -86,6 +86,35 @@ done
 mkdir -p "$WORK/rootfs-stable/bin" "$WORK/rootfs-stable/usr/lib"
 ln -sfn /usr/libexec/tar-gnu "$WORK/rootfs-stable/bin/tar"
 ln -sfn /usr/libexec/stty-coreutils "$WORK/rootfs-stable/bin/stty"
+
+# Pre-create the service start/stop links at image build time.  The base
+# boot() runs uci-defaults at S10boot before the initial rcS list is walked,
+# so services merely enabled by a first-boot script otherwise do not start
+# until the second boot.  Keeping these links in the image makes first boot
+# behave like an already-enabled system.
+echo "==> Pre-creating rc.d symlinks for custom services"
+mkdir -p "$WORK/rootfs-stable/etc/rc.d"
+make_rc_link() {
+  ln -sfn "../init.d/$2" "$WORK/rootfs-stable/etc/rc.d/$1"
+}
+make_rc_link S13bootswitch bootswitch
+make_rc_link S26qca-nss-ecm qca-nss-ecm
+make_rc_link S45istore istore
+make_rc_link S49tasks tasks
+make_rc_link S50cpufreq cpufreq
+make_rc_link S98qiyou-tun-sfe qiyou-tun-sfe
+make_rc_link S99linkease-app-entry linkease-app-entry
+make_rc_link S99qiyougamebooster qiyougamebooster
+make_rc_link S99taskplan taskplan
+make_rc_link K10qiyou-tun-sfe qiyou-tun-sfe
+make_rc_link K10taskplan taskplan
+make_rc_link K11linkease-app-entry linkease-app-entry
+make_rc_link K89qca-nss-ecm qca-nss-ecm
+make_rc_link K99qiyougamebooster qiyougamebooster
+for l in S13bootswitch S26qca-nss-ecm S45istore S49tasks S50cpufreq \
+  S98qiyou-tun-sfe S99linkease-app-entry S99qiyougamebooster S99taskplan; do
+  [ -L "$WORK/rootfs-stable/etc/rc.d/$l" ] || { echo "missing rc.d symlink: $l" >&2; exit 1; }
+done
 if [ -f "$WORK/rootfs-stable/usr/lib/libacl.so.1.1.2302" ]; then
   ln -sfn libacl.so.1.1.2302 "$WORK/rootfs-stable/usr/lib/libacl.so.1"
   ln -sfn libacl.so.1.1.2302 "$WORK/rootfs-stable/usr/lib/libacl.so"
@@ -104,7 +133,9 @@ iStore 市场 (luci-app-store + taskd + linkease)
 网络 -> ECM 硬件加速设置 (sfe engine)
 Vantage 主题 1.4.1 (finalized after base current-config snapshot)
 奇游联机宝加速器插件 (qiyougamebooster, 运行时按需下载; libacl 已内置)
-Qiyou TUN SFE fast-xmit helper (software SFE path; experimental ECM module is a separate image)
+Qiyou TUN SFE fast-xmit helper (one-shot at S98, no respawn loop; experimental ECM module is a separate image)
+First-boot rc.d symlinks pre-created for custom services (no second-boot dependency)
+Cloud finalizer: guarded logger, forces ECM engine sfe when empty/auto, preserves explicit choices
 Stock dual-slot upgrade layout (lib/upgrade/platform.sh + mmc.sh)
 Factory MAC application from /dev/mmcblk0p25 (wan/lan/radio0/radio1/radio2)
 IPv6 fresh-install defaults: wan6 + LAN RA/DHCPv6 disabled
@@ -250,6 +281,10 @@ Fix set included:
 - sysupgrade directory entry + fwtool metadata trailer (Image metadata not present fix)
 - U-Boot bootcmd read-length preflight guard (truncated FIT read fix)
 - Vantage theme finalizer after base current-config snapshot
+- cloud finalizer logger guard (works before /dev/log exists)
+- ECM acceleration_engine forced to sfe when empty/auto (fresh install fix)
+- pre-created rc.d symlinks so first-boot services start without a second reboot
+- qiyou-tun-sfe converted to one-shot S98 helper (stops 5-second respawn loop)
 - libacl.so.1 bundled for Qiyou GNU tar runtime
 - factory partition MAC application (wan/lan/radio0/radio1/radio2)
 - fresh-install IPv6 disabled defaults (wan6 + LAN RA/DHCPv6)

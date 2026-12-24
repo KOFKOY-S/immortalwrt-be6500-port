@@ -24,6 +24,10 @@ SHA256: 4ad0c05bf587dc80104ece302a748c0dd6099c98cbbd05ff96d2317858144b5e。
 - 内置 libacl.so.1.1.2302 及 libacl.so / libacl.so.1 符号链接，修复奇游 GNU tar 解包
 - 从 factory 分区读取并应用 WAN/LAN/radio0/radio1/radio2 MAC（通用、不硬编码单机 MAC）
 - 全新安装默认关闭 WAN6 与 LAN RA/DHCPv6；保留配置升级不覆盖用户 IPv6 设置
+- 修复 99-be6500-zz-cloud-defaults 在 S10boot 阶段 logger 失败导致整套默认值未应用：
+  logger 改为容错；ECM acceleration_engine 为空/auto 时强制设为 sfe，并补齐参数
+- 在镜像中预创建自定义服务的 /etc/rc.d S/K 符号链接，解决首次启动新启用服务需二次重启才运行
+- qiyou-tun-sfe 改为一次性 S98 服务，移除 procd respawn，停止每 5 秒重启刷日志
 
 TUN 加速说明：
 - 稳定镜像：保留上游 v84 原始 ecm.ko，不包含实验性内核模块修改。
