@@ -27,6 +27,7 @@
 | 最终启动脚本每次启动失败，Vantage / MAC / IPv6 / ECM 均未应用 | `S10boot` 执行 uci-defaults 时 `/dev/log` 尚未由 `S12log` 创建，脚本首行未保护的 `logger` 在 `set -eu` 下直接退出 | `99-be6500-zz-cloud-defaults` 所有 logger 改为容错 `log()`；ECM 在引擎为空或 `auto` 时强制写 `sfe` 并补齐参数（显式 ppe/ppe-sfe 保留） |
 | 新刷首次启动时新启用服务不运行（需二次重启） | uci-defaults 在 S10boot 才创建 `/etc/rc.d` 链接，而 rcS 已生成本轮启动列表 | `build-firmware.sh` 在镜像内预创建全部自定义服务 S/K rc.d 符号链接 |
 | `qiyou-tun-sfe` 每 5 秒退出并重启刷日志 | helper 是一次性脚本，但 procd 配置了 respawn | `qiyou-tun-sfe` 改为无 procd 的一次性 S98 服务，不再进入 respawn 循环 |
+| 从旧版保留配置升级时 IPv6 仍开启 | `sysupgrade.tgz` 存在被判定为“保留配置”，跳过 IPv6 关闭；但旧版最终脚本从未成功运行 | 最终脚本成功写入 `luci.main.cloud_defaults_applied=1`；无该标记的保留配置按首次应用处理，补关 IPv6，之后不再覆盖用户选择 |
 | 奇游 TUN 实验镜像 | `ecm.ko` 以 SFE 软件快速路径处理 TUN；并非 PPE 硬件卸载 | 实验镜像保留 `ecm_tun_sfe_offload` 与 `ecm.ko.stock`；实机验证 Steam 流量经 `tun` + SFE，非硬件卸载 |
 
 注：U-Boot 环境本身不在 rootfs 镜像内，镜像只能做**刷写前检查**防止误刷；新固件仍要求设备的 U-Boot `bootcmd` 已修正或由用户先 `fw_setenv` 修复。

@@ -136,6 +136,7 @@ Vantage 主题 1.4.1 (finalized after base current-config snapshot)
 Qiyou TUN SFE fast-xmit helper (one-shot at S98, no respawn loop; experimental ECM module is a separate image)
 First-boot rc.d symlinks pre-created for custom services (no second-boot dependency)
 Cloud finalizer: guarded logger, forces ECM engine sfe when empty/auto, preserves explicit choices
+Cloud finalizer marker in luci.main.cloud_defaults_applied: applies IPv6-off once on broken-v8 kept config
 Stock dual-slot upgrade layout (lib/upgrade/platform.sh + mmc.sh)
 Factory MAC application from /dev/mmcblk0p25 (wan/lan/radio0/radio1/radio2)
 IPv6 fresh-install defaults: wan6 + LAN RA/DHCPv6 disabled
@@ -285,6 +286,7 @@ Fix set included:
 - ECM acceleration_engine forced to sfe when empty/auto (fresh install fix)
 - pre-created rc.d symlinks so first-boot services start without a second reboot
 - qiyou-tun-sfe converted to one-shot S98 helper (stops 5-second respawn loop)
+- cloud finalizer completion marker so kept-settings upgrade from broken v8 applies IPv6-off once
 - libacl.so.1 bundled for Qiyou GNU tar runtime
 - factory partition MAC application (wan/lan/radio0/radio1/radio2)
 - fresh-install IPv6 disabled defaults (wan6 + LAN RA/DHCPv6)

@@ -28,6 +28,8 @@ SHA256: 4ad0c05bf587dc80104ece302a748c0dd6099c98cbbd05ff96d2317858144b5e。
   logger 改为容错；ECM acceleration_engine 为空/auto 时强制设为 sfe，并补齐参数
 - 在镜像中预创建自定义服务的 /etc/rc.d S/K 符号链接，解决首次启动新启用服务需二次重启才运行
 - qiyou-tun-sfe 改为一次性 S98 服务，移除 procd respawn，停止每 5 秒重启刷日志
+- 最终脚本成功完成后写入 luci.main.cloud_defaults_applied=1；从旧的 v8 保留配置升级时
+  也会补做一次 IPv6 关闭等全新默认值，之后保留用户选择
 
 TUN 加速说明：
 - 稳定镜像：保留上游 v84 原始 ecm.ko，不包含实验性内核模块修改。

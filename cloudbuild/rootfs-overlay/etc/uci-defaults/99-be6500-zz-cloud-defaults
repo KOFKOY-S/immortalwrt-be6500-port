@@ -22,6 +22,14 @@ preserved_config=0
 if [ -f /sysupgrade.tgz ] || [ -f /tmp/sysupgrade.tar ]; then
 	preserved_config=1
 fi
+# If an earlier cloud finalizer never completed (e.g. broken v8 config kept
+# across sysupgrade), luci.main.cloud_defaults_applied is absent. Treat that
+# as a first cloud-defaults run so IPv6-off/other defaults apply now; once
+# applied, future kept-settings upgrades preserve the user's IPv6 choice.
+cloud_applied="$(uci -q get luci.main.cloud_defaults_applied 2>/dev/null || true)"
+if [ "$preserved_config" = 1 ] && [ "$cloud_applied" != 1 ]; then
+	preserved_config=0
+fi
 
 # 1. Vantage theme. On a clean install the base snapshot resets luci to
 #    bootstrap, so register and select Vantage again after that restore.
@@ -166,6 +174,11 @@ chmod +x /etc/init.d/taskplan 2>/dev/null || true
 for svc in cpufreq qca-nss-ecm bootswitch qiyougamebooster qiyou-tun-sfe istore tasks taskplan linkease-app-entry cron; do
 	[ -x "/etc/init.d/$svc" ] && "/etc/init.d/$svc" enable 2>/dev/null || true
 done
+
+# Marker lives in /etc/config/luci (preserved by sysupgrade) so a successful
+# cloud finalizer runs the fresh-install defaults only once per new config.
+uci -q set luci.main.cloud_defaults_applied='1' || true
+uci -q commit luci || true
 
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true
 exit 0
